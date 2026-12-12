@@ -308,7 +308,21 @@ def download(file_id):
         as_attachment=True,
         download_name=item[0]
     )
+@app.route("/delete/<int:file_id>", methods=["POST"])
+def delete_file(file_id):
+    if "username" not in session:
+        return redirect("/login")
 
+    con = db()
+    cur = con.cursor()
+    cur.execute(
+        "DELETE FROM bot_files WHERE id=%s AND username=%s",
+        (file_id, session["username"])
+    )
+    con.commit()
+    cur.close()
+    con.close()
+    return redirect("/bots")
 @app.route("/logout")
 def logout():
     session.clear()
