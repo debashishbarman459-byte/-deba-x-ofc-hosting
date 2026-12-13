@@ -188,7 +188,8 @@ def dashboard():
       <p>Upload Python project files</p>
       <a class="btn" href="/upload">Upload File</a></div>
       <div class="card"><h2>Console & Logs</h2>
-      <p>Coming soon</p></div>
+<p>View bot activity and upload information</p>
+<a class="btn" href="/logs">Open Console</a></div>
       {% if role == "admin" %}
       <div class="card"><h2>Admin Panel</h2>
       <p>Administrator access</p></div>
@@ -336,6 +337,44 @@ def delete_file(file_id):
     cur.close()
     con.close()
     return redirect("/bots")
+    @app.route("/logs")
+def logs():
+    if not logged_in():
+        return redirect("/login")
+
+    con = db()
+    cur = con.cursor()
+    cur.execute("""
+        SELECT filename, created_at
+        FROM bot_files
+        WHERE username=%s
+        ORDER BY id DESC
+    """, (session["username"],))
+
+    files = cur.fetchall()
+    cur.close()
+    con.close()
+
+    return render_template_string(STYLE + """
+    <main>
+      <div class="card">
+        <h1>Console & Logs</h1>
+        <p>Uploaded file activity</p>
+
+        {% for f in files %}
+          <div class="card">
+            <b>{{f[0]}}</b>
+            <p>Uploaded: {{f[1]}}</p>
+            <p>Status: Stopped</p>
+          </div>
+        {% else %}
+          <p>No activity yet.</p>
+        {% endfor %}
+
+        <a class="btn" href="/dashboard">Back to Dashboard</a>
+      </div>
+    </main>
+    """, files=files)
 @app.route("/logout")
 def logout():
     session.clear()
