@@ -251,6 +251,7 @@ def upload():
     </div></main>
     """, message=message)
 
+
 @app.route("/bots")
 def bots():
     if not logged_in():
@@ -264,29 +265,38 @@ def bots():
         WHERE username=%s
         ORDER BY id DESC
     """, (session["username"],))
+
     files = cur.fetchall()
     cur.close()
     con.close()
 
     return render_template_string(STYLE + """
-    <main><div class="card">
-    <h1>My Bots</h1>
-    <a class="btn" href="/upload">Upload New File</a>
-    {% for f in files %}
+    <main>
       <div class="card">
-      <b>{{f[1]}}</b>
-      <p>Uploaded: {{f[2]}}</p>
-      <a href="/download/{{f[0]}}">Download</a>
+        <h1>My Bots</h1>
+        <a class="btn" href="/upload">Upload New File</a>
+
+        {% for f in files %}
+          <div class="card">
+            <b>{{f[1]}}</b>
+            <p>Uploaded: {{f[2]}}</p>
+            <p>Status: <b>Stopped</b></p>
+
+            <a href="/download/{{f[0]}}">Download</a>
+
+            <form method="post" action="/delete/{{f[0]}}">
+              <button type="submit">Delete File</button>
+            </form>
+          </div>
+        {% else %}
+          <p>No uploaded files yet.</p>
+        {% endfor %}
+
+        <a href="/dashboard">Back to Dashboard</a>
       </div>
-      <form method="post" action="/delete/{{f[0]}}">
-    <button type="submit">Delete File</button>
-</form>
-    {% else %}
-      <p>No uploaded files yet.</p>
-    {% endfor %}
-    <a href="/dashboard">Back to Dashboard</a>
-    </div></main>
+    </main>
     """, files=files)
+
 
 @app.route("/download/<int:file_id>")
 def download(file_id):
