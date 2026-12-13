@@ -278,6 +278,9 @@ def bots():
       <p>Uploaded: {{f[2]}}</p>
       <a href="/download/{{f[0]}}">Download</a>
       </div>
+      <form method="post" action="/delete/{{f[0]}}">
+    <button type="submit">Delete File</button>
+</form>
     {% else %}
       <p>No uploaded files yet.</p>
     {% endfor %}
